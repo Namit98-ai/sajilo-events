@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sajilo Events Nepal — Find & Book Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f7fa;--surface:#fff;--border:#e2e8f0;--accent:#c0392b;--accent2:#1a237e;--green:#16a34a;--yellow:#d97706;--text:#1e293b;--muted:#64748b;--sans:'Plus Jakarta Sans',sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--sans)}
+.page{display:none}.page.active{display:block}
+/* NAV */
+nav{background:var(--accent2);color:#fff;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.2)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 1.5rem;height:62px;display:flex;align-items:center;gap:1rem}
+.logo{display:flex;align-items:center;gap:.5rem;cursor:pointer;flex-shrink:0}
+.logo-text{font-size:1.2rem;font-weight:800;color:#fff}
+.logo-text span{color:#ff6b6b}
+.nav-links{display:flex;gap:.15rem;margin-left:auto}
+.nl{color:rgba(255,255,255,.8);font-size:.82rem;font-weight:500;padding:.45rem .85rem;border-radius:6px;cursor:pointer;background:none;border:none;font-family:var(--sans);transition:all .15s}
+.nl:hover,.nl.active{color:#fff;background:rgba(255,255,255,.12)}
+.nav-btn{background:var(--accent);color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:.8rem;padding:.48rem 1.1rem;border-radius:7px;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.nav-btn:hover{opacity:.88}
+.nav-btn.ghost{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3)}
+.nav-btn.ghost:hover{background:rgba(255,255,255,.25)}
+/* HERO */
+.hero{background:linear-gradient(135deg,#1a237e,#283593,#c62828);color:#fff;padding:4.5rem 1.5rem 3.5rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.03'%3E%3Cpath d='M0 0h40v40H0zm40 40h40v40H40z'/%3E%3C/g%3E%3C/svg%3E")}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative}
+.hero-pill{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:.3rem .9rem;border-radius:20px;font-size:.72rem;font-weight:600;letter-spacing:1px;margin-bottom:1.25rem}
+.hero h1{font-size:clamp(1.8rem,4vw,3rem);font-weight:800;line-height:1.2;margin-bottom:.75rem;max-width:600px}
+.hero h1 span{color:#ffd54f}
+.hero p{color:rgba(255,255,255,.8);font-size:.95rem;max-width:480px;margin-bottom:2rem;line-height:1.6}
+.hero-stats{display:flex;gap:2rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.hs-val{font-size:1.6rem;font-weight:800;color:#ffd54f}
+.hs-lbl{font-size:.7rem;color:rgba(255,255,255,.7);letter-spacing:.5px}
+.search-box{background:rgba(255,255,255,.95);border-radius:12px;padding:.9rem;display:flex;gap:.65rem;flex-wrap:wrap;max-width:820px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.sb-input{flex:1;min-width:170px;border:1px solid var(--border);padding:.65rem .9rem;border-radius:8px;font-family:var(--sans);font-size:.85rem;color:var(--text);outline:none}
+.sb-input:focus{border-color:var(--accent2)}
+.sb-btn{background:var(--accent);color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:.88rem;padding:.65rem 1.5rem;border-radius:8px;cursor:pointer;white-space:nowrap}
+.sb-btn:hover{opacity:.9}
+/* MAIN */
+.wrap{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+/* SECTION */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.sec-title{font-size:1.1rem;font-weight:700}
+.see-all{color:var(--accent2);font-size:.8rem;font-weight:600;cursor:pointer;background:none;border:none;font-family:var(--sans)}
+/* CATS */
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.85rem;margin-bottom:2rem}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;cursor:pointer;transition:all .15s}
+.cat-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:0 4px 16px rgba(26,35,126,.1)}
+.cat-icon{font-size:1.8rem;margin-bottom:.4rem}
+.cat-name{font-size:.75rem;font-weight:600;color:var(--text)}
+.cat-count{font-size:.68rem;color:var(--muted);margin-top:.15rem}
+/* EVENT CARDS */
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem}
+.ev-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .15s;position:relative}
+.ev-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.1)}
+.ev-img{width:100%;height:185px;object-fit:cover;background:#e2e8f0;display:block}
+.ev-body{padding:1rem}
+.ev-cat-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.ev-cat{font-size:.68rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.5px}
+.ev-price{font-size:.78rem;font-weight:700;color:var(--green);background:#f0fdf4;padding:2px 8px;border-radius:4px}
+.ev-price.paid{color:var(--accent);background:#fef2f2}
+.ev-title{font-size:.95rem;font-weight:700;margin-bottom:.5rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev-meta{display:flex;flex-direction:column;gap:.25rem;font-size:.75rem;color:var(--muted);margin-bottom:.75rem}
+.ev-meta span{display:flex;align-items:center;gap:.3rem}
+.ev-footer{padding:.75rem 1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ev-seats{font-size:.72rem;color:var(--muted)}
+.ev-seats.low{color:var(--accent);font-weight:600}
+.book-btn{background:var(--accent2);color:#fff;border:none;font-family:var(--sans);font-size:.75rem;font-weight:600;padding:.4rem .9rem;border-radius:6px;cursor:pointer;transition:opacity .15s}
+.book-btn:hover{opacity:.85}
+.featured-badge{position:absolute;top:.75rem;left:.75rem;background:#fbbf24;color:#000;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:1px}
+.full-badge{position:absolute;top:.75rem;right:.75rem;background:var(--accent);color:#fff;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:1px}
+/* FILTERS */
+.filters-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.f-chip{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:.75rem;font-weight:500;padding:.35rem .9rem;border-radius:20px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.f-chip:hover,.f-chip.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.f-select{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:.78rem;padding:.38rem .8rem;border-radius:7px;outline:none;cursor:pointer;margin-left:auto}
+/* DETAIL */
+.det-wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.det-grid{display:grid;grid-template-columns:1fr 320px;gap:2rem;align-items:start}
+.det-img{width:100%;border-radius:12px;max-height:420px;object-fit:cover}
+.det-cat{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem}
+.det-title{font-size:1.8rem;font-weight:800;line-height:1.2;margin-bottom:1rem}
+.det-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.tag{font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:5px}
+.tag.type{background:#ede9fe;color:#6d28d9}
+.tag.district{background:#e0f2fe;color:#0369a1}
+.tag.free{background:#dcfce7;color:#166534}
+.tag.paid{background:#fef2f2;color:#dc2626}
+.det-desc{color:var(--muted);line-height:1.8;font-size:.9rem;margin-bottom:1.5rem}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.5rem}
+.info-item{background:var(--bg);border-radius:8px;padding:.75rem}
+.info-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem}
+.info-val{font-size:.85rem;font-weight:600}
+.sidebar-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem;position:sticky;top:80px}
+.price-big{font-size:2rem;font-weight:800;color:var(--accent2);margin-bottom:.25rem}
+.price-label{font-size:.75rem;color:var(--muted);margin-bottom:1.25rem}
+.book-big{width:100%;background:var(--accent);color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:1rem;padding:.9rem;border-radius:10px;cursor:pointer;margin-bottom:.75rem;transition:opacity .15s}
+.book-big:hover{opacity:.88}
+.book-big:disabled{opacity:.5;cursor:not-allowed}
+.progress-wrap{margin-bottom:1rem}
+.progress-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.35rem}
+.progress-track{background:var(--bg);border-radius:4px;height:8px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:var(--accent2);transition:width .5s}
+.back-btn{background:none;border:none;color:var(--accent2);font-family:var(--sans);font-size:.85rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.4rem;margin-bottom:1.25rem;padding:0}
+.back-btn:hover{text-decoration:underline}
+/* DASHBOARD */
+.dash-wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem;margin-bottom:2rem}
+.ds-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.ds-val{font-size:1.8rem;font-weight:800;line-height:1}
+.ds-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:.3rem}
+.ds-card.c1 .ds-val{color:var(--accent2)}
+.ds-card.c2 .ds-val{color:var(--green)}
+.ds-card.c3 .ds-val{color:var(--yellow)}
+.ds-card.c4 .ds-val{color:var(--accent)}
+.tbl-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1.5rem}
+.tbl-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.tbl-title{font-size:.92rem;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:.7rem 1rem;color:var(--muted);font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg)}
+td{padding:.8rem 1rem;font-size:.8rem;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.sbadge{padding:2px 9px;border-radius:20px;font-size:.65rem;font-weight:700;text-transform:uppercase}
+.sbadge.published{background:#dcfce7;color:#166534}
+.sbadge.draft{background:#fef9c3;color:#854d0e}
+.sbadge.cancelled{background:#fee2e2;color:#dc2626}
+.sbadge.confirmed{background:#dbeafe;color:#1d4ed8}
+.sbadge.attended{background:#dcfce7;color:#166534}
+.sbadge.free{background:#dcfce7;color:#166534}
+.sbadge.paid{background:#ede9fe;color:#6d28d9}
+.act-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:.68rem;padding:3px 8px;border-radius:4px;cursor:pointer;font-family:var(--sans);transition:all .15s;margin-right:3px}
+.act-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+.act-btn.del:hover{border-color:var(--accent);color:var(--accent)}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:2rem}
+.modal.wide{max-width:680px}
+.modal h3{font-size:1.15rem;font-weight:700;margin-bottom:1.5rem}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.7rem;color:var(--muted);font-weight:600;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{width:100%;border:1px solid var(--border);padding:.65rem .9rem;border-radius:8px;font-family:var(--sans);font-size:.875rem;color:var(--text);outline:none;transition:border-color .2s;background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent2)}
+.fg textarea{resize:vertical;min-height:90px}
+.two-f{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.btn-full{width:100%;background:var(--accent2);color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:.9rem;padding:.8rem;border-radius:8px;cursor:pointer;transition:opacity .15s;margin-top:.5rem}
+.btn-full:hover{opacity:.88}
+.mf{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:.82rem;padding:.5rem 1.1rem;border-radius:7px;cursor:pointer}
+.btn-save{background:var(--accent2);color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:.82rem;padding:.5rem 1.25rem;border-radius:7px;cursor:pointer}
+.switch-link{text-align:center;font-size:.8rem;color:var(--muted);margin-top:1rem}
+.switch-link a{color:var(--accent2);font-weight:600;cursor:pointer}
+.auth-err{color:var(--accent);font-size:.75rem;margin-top:.5rem;text-align:center}
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--accent2);color:#fff;padding:.75rem 1.75rem;border-radius:8px;font-size:.85rem;font-weight:500;z-index:999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.2);white-space:nowrap}
+.toast.show{display:block;animation:tIn .3s ease}
+.toast.err{background:var(--accent)}
+@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.strip{height:4px;background:linear-gradient(90deg,#003893 50%,#dc143c 50%)}
+footer{background:var(--accent2);color:rgba(255,255,255,.7);padding:2.5rem 1.5rem;margin-top:3rem}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-logo{font-size:1.1rem;font-weight:800;color:#fff}
+.footer-logo span{color:#ff6b6b}
+.pagination{display:flex;justify-content:center;gap:.4rem;margin-top:1.5rem;flex-wrap:wrap}
+.pg-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--sans);font-size:.8rem;padding:.42rem .88rem;border-radius:6px;cursor:pointer}
+.pg-btn:hover,.pg-btn.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+@media(max-width:900px){.det-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.hero h1{font-size:1.6rem}.events-grid{grid-template-columns:1fr}.two-f{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('home')"><span class="logo-text">🎉 Sajilo<span>Events</span></span></div>
+    <div class="nav-links">
+      <button class="nl active" onclick="showPage('home',this)">Events</button>
+      <button class="nl" onclick="showPage('cats',this)">Categories</button>
+      <button class="nl" id="nl-dash" style="display:none" onclick="showPage('dashboard',this)">Dashboard</button>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-left:1rem" id="auth-btns">
+      <button class="nav-btn ghost" onclick="openAuth('login')">Login</button>
+      <button class="nav-btn" onclick="openAuth('register')">Register</button>
+    </div>
+    <div style="display:none;align-items:center;gap:.75rem;margin-left:1rem" id="user-btns">
+      <span style="font-size:.82rem;color:rgba(255,255,255,.85)" id="u-name-nav"></span>
+      <button class="nav-btn ghost" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-pill">🇳🇵 Nepal's Events Platform</div>
+      <h1>Discover <span>Amazing Events</span><br/>Across Nepal</h1>
+      <p>From cultural festivals and concerts to tech conferences and workshops — find and book events happening near you.</p>
+      <div class="hero-stats">
+        <div><div class="hs-val" id="h-events">0</div><div class="hs-lbl">Events</div></div>
+        <div><div class="hs-val" id="h-upcoming">0</div><div class="hs-lbl">Upcoming</div></div>
+        <div><div class="hs-val" id="h-users">0</div><div class="hs-lbl">Registered</div></div>
+        <div><div class="hs-val" id="h-bookings">0</div><div class="hs-lbl">Bookings</div></div>
+      </div>
+      <div class="search-box">
+        <input class="sb-input" id="hero-q" placeholder="🔍  Search events, festivals, workshops..."/>
+        <select class="sb-input" id="hero-dist" style="flex:0;min-width:150px"><option value="">All Districts</option></select>
+        <select class="sb-input" id="hero-cat" style="flex:0;min-width:160px"><option value="">All Categories</option></select>
+        <button class="sb-btn" onclick="doSearch()">Search</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <!-- Categories -->
+    <div class="sec-head"><div class="sec-title">Browse by Category</div><button class="see-all" onclick="showPage('cats')">See all →</button></div>
+    <div class="cats-grid" id="home-cats"></div>
+    <!-- Featured -->
+    <div class="sec-head" style="margin-top:.5rem"><div class="sec-title">⭐ Featured Events</div></div>
+    <div class="events-grid" id="featured-list" style="margin-bottom:2rem"></div>
+    <!-- All Events -->
+    <div id="all-events-section">
+      <div class="sec-head"><div class="sec-title">All Upcoming Events</div></div>
+      <div class="filters-bar" id="cat-filters"></div>
+      <div class="events-grid" id="events-list"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES PAGE -->
+<div class="page" id="page-cats">
+  <div class="wrap">
+    <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:1.5rem">All Event Categories</h2>
+    <div class="cats-grid" id="all-cats-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))"></div>
+  </div>
+</div>
+
+<!-- EVENT DETAIL -->
+<div class="page" id="page-detail">
+  <div class="det-wrap">
+    <button class="back-btn" onclick="showPage('home')">← Back to Events</button>
+    <div class="det-grid">
+      <div id="det-main"></div>
+      <div id="det-sidebar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="dash-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem">
+      <div><h2 style="font-size:1.4rem;font-weight:700" id="dash-title">My Dashboard</h2><p style="color:var(--muted);font-size:.8rem" id="dash-sub"></p></div>
+      <div style="display:flex;gap:.75rem">
+        <button id="create-event-btn" style="display:none" class="nav-btn" onclick="openCreateEvent()">+ Create Event</button>
+      </div>
+    </div>
+    <div class="dash-stats" id="dash-stats"></div>
+    <div id="dash-content"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">🎉 Sajilo<span>Events</span> Nepal</div>
+    <div style="font-size:.78rem">© 2024 SajiloEvents. Made with ❤️ in Nepal 🇳🇵</div>
+    <div style="font-size:.78rem">📍 Kathmandu, Nepal &nbsp;|&nbsp; ✉️ info@sajilo.com.np</div>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="auth-overlay">
+  <div class="modal">
+    <div id="login-form">
+      <h3>Welcome Back 🙏</h3>
+      <div class="fg"><label>Email</label><input type="email" id="l-email" placeholder="your@email.com"/></div>
+      <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="Password"/></div>
+      <button class="btn-full" onclick="doLogin()">Sign In</button>
+      <div class="auth-err" id="l-err"></div>
+      <div class="switch-link">No account? <a onclick="switchReg()">Register free</a></div>
+      <div style="margin-top:1rem;padding:.9rem;background:#f8fafc;border-radius:8px;font-size:.72rem;color:var(--muted);line-height:1.7">
+        <strong>Demo:</strong> organizer@sajilo.com.np / org123<br/>Admin: admin@sajilo.com.np / admin123
+      </div>
+    </div>
+    <div id="reg-form" style="display:none">
+      <h3>Create Account</h3>
+      <div class="two-f">
+        <div class="fg"><label>Full Name</label><input type="text" id="r-name" placeholder="Your name"/></div>
+        <div class="fg"><label>Phone</label><input type="text" id="r-phone" placeholder="98XXXXXXXX"/></div>
+      </div>
+      <div class="two-f">
+        <div class="fg"><label>Email</label><input type="email" id="r-email" placeholder="email@example.com"/></div>
+        <div class="fg"><label>District</label><select id="r-district"><option value="">Select district</option></select></div>
+      </div>
+      <div class="fg"><label>Password</label><input type="password" id="r-pass" placeholder="Min 6 characters"/></div>
+      <button class="btn-full" onclick="doRegister()">Create Account</button>
+      <div class="auth-err" id="r-err"></div>
+      <div class="switch-link">Already registered? <a onclick="switchLogin()">Sign in</a></div>
+    </div>
+    <div style="text-align:center;margin-top:1rem"><button onclick="closeAuth()" style="background:none;border:none;color:var(--muted);font-size:.75rem;cursor:pointer">Close</button></div>
+  </div>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="overlay" id="book-overlay">
+  <div class="modal">
+    <h3>Book Your Ticket 🎟️</h3>
+    <div id="book-event-info" style="padding:.85rem;background:#f8fafc;border-radius:8px;margin-bottom:1.25rem;font-size:.85rem"></div>
+    <div class="fg"><label>Number of Tickets</label>
+      <select id="bk-qty"><option value="1">1 Ticket</option><option value="2">2 Tickets</option><option value="3">3 Tickets</option><option value="4">4 Tickets</option><option value="5">5 Tickets</option></select>
+    </div>
+    <div id="bk-payment-wrap" style="display:none">
+      <div class="fg"><label>Payment Method</label>
+        <select id="bk-payment">
+          <option value="esewa">eSewa</option>
+          <option value="khalti">Khalti</option>
+          <option value="cash">Cash at Venue</option>
+        </select>
+      </div>
+    </div>
+    <div id="bk-total" style="font-weight:700;font-size:1rem;color:var(--accent2);margin-bottom:1rem;text-align:center"></div>
+    <div class="mf">
+      <button class="btn-ghost" onclick="closeBook()">Cancel</button>
+      <button class="btn-save" onclick="confirmBook()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE/EDIT EVENT MODAL -->
+<div class="overlay" id="create-overlay">
+  <div class="modal wide">
+    <h3 id="ce-title">Create New Event</h3>
+    <input type="hidden" id="ce-id"/>
+    <div class="two-f">
+      <div class="fg"><label>Event Title *</label><input type="text" id="ce-title-input" placeholder="e.g. Nepal Tech Summit 2024"/></div>
+      <div class="fg"><label>Category *</label><select id="ce-category"></select></div>
+    </div>
+    <div class="fg"><label>Description *</label><textarea id="ce-desc" placeholder="Describe your event..." style="min-height:100px"></textarea></div>
+    <div class="two-f">
+      <div class="fg"><label>Event Type</label>
+        <select id="ce-type" onchange="togglePrice()">
+          <option value="free">Free</option><option value="paid">Paid</option>
+        </select>
+      </div>
+      <div class="fg" id="price-wrap" style="display:none"><label>Ticket Price (NPR)</label><input type="number" id="ce-price" placeholder="e.g. 1500"/></div>
+    </div>
+    <div class="two-f">
+      <div class="fg"><label>Start Date *</label><input type="date" id="ce-start-date"/></div>
+      <div class="fg"><label>End Date *</label><input type="date" id="ce-end-date"/></div>
+    </div>
+    <div class="two-f">
+      <div class="fg"><label>Start Time</label><input type="time" id="ce-start-time"/></div>
+      <div class="fg"><label>End Time</label><input type="time" id="ce-end-time"/></div>
+    </div>
+    <div class="two-f">
+      <div class="fg"><label>Venue Name</label><input type="text" id="ce-venue-name" placeholder="e.g. Hyatt Regency Kathmandu"/></div>
+      <div class="fg"><label>District *</label><select id="ce-district"></select></div>
+    </div>
+    <div class="two-f">
+      <div class="fg"><label>Capacity</label><input type="number" id="ce-capacity" placeholder="100"/></div>
+      <div class="fg"><label>Event Image URL</label><input type="text" id="ce-image" placeholder="https://..."/></div>
+    </div>
+    <div class="fg"><label>Tags (comma separated)</label><input type="text" id="ce-tags" placeholder="festival, music, kathmandu"/></div>
+    <div class="mf">
+      <button class="btn-ghost" onclick="closeCreateEvent()">Cancel</button>
+      <button class="btn-save" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let TOKEN = localStorage.getItem('se_token') || '';
+let CURRENT_USER = null;
+let bookingEventId = null, bookingEventPrice = 0, bookingEventTitle = '';
+let currentPage = 1, currentCat = '', currentSearch = '', currentDist = '';
+let META = {};
+
+function api(method, path, body) {
+  return fetch(path, { method, headers: { 'Content-Type': 'application/json', ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
+}
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nl').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'home') { loadHomeCategories(); loadFeatured(); loadEvents(); }
+  if (name === 'cats') loadAllCats();
+  if (name === 'dashboard') loadDashboard();
+}
+
+async function init() {
+  META = await api('GET', '/api/meta');
+  document.getElementById('h-events').textContent = META.totalEvents || 0;
+  document.getElementById('h-upcoming').textContent = META.upcoming || 0;
+  document.getElementById('h-users').textContent = META.totalUsers || 0;
+  document.getElementById('h-bookings').textContent = META.totalBookings || 0;
+  // populate hero selects
+  const hd = document.getElementById('hero-dist');
+  (META.districts || []).forEach(d => hd.innerHTML += `<option value="${d}">${d}</option>`);
+  const hc = document.getElementById('hero-cat');
+  (META.categories || []).forEach(c => hc.innerHTML += `<option value="${c}">${c}</option>`);
+  // populate register district
+  const rd = document.getElementById('r-district');
+  (META.districts || []).forEach(d => rd.innerHTML += `<option value="${d}">${d}</option>`);
+  // populate create event selects
+  const ced = document.getElementById('ce-district');
+  (META.districts || []).forEach(d => ced.innerHTML += `<option value="${d}">${d}</option>`);
+  const cec = document.getElementById('ce-category');
+  (META.categories || []).forEach(c => cec.innerHTML += `<option value="${c}">${c}</option>`);
+  buildCatFilters();
+  if (TOKEN) {
+    const u = await api('GET', '/api/auth/me');
+    if (u._id) setUserUI(u); else { TOKEN = ''; localStorage.removeItem('se_token'); }
+  }
+  loadHomeCategories(); loadFeatured(); loadEvents();
+}
+
+function buildCatFilters() {
+  const el = document.getElementById('cat-filters');
+  el.innerHTML = `<span class="f-chip active" onclick="setCat('',this)">All</span>` +
+    (META.categories || []).map(c => `<span class="f-chip" onclick="setCat('${c}',this)">${(META.catIcons||{})[c]||'🎉'} ${c}</span>`).join('');
+  el.innerHTML += `<select class="f-select" onchange="setSort(this.value)"><option value="date">Soonest First</option><option value="popular">Most Popular</option><option value="price">Lowest Price</option></select>`;
+}
+
+function setCat(c, el) {
+  currentCat = c; currentPage = 1;
+  document.querySelectorAll('.f-chip').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  loadEvents();
+}
+
+let currentSort = 'date';
+function setSort(s) { currentSort = s; loadEvents(); }
+
+function doSearch() {
+  currentSearch = document.getElementById('hero-q').value;
+  currentDist = document.getElementById('hero-dist').value;
+  currentCat = document.getElementById('hero-cat').value;
+  currentPage = 1;
+  document.getElementById('all-events-section').scrollIntoView({ behavior: 'smooth' });
+  loadEvents();
+}
+
+async function loadHomeCategories() {
+  const cats = await api('GET', '/api/categories-count');
+  document.getElementById('home-cats').innerHTML = cats.slice(0, 8).map(c => `
+    <div class="cat-card" onclick="setCat('${c.name}',null);document.getElementById('all-events-section').scrollIntoView({behavior:'smooth'})">
+      <div class="cat-icon">${c.icon || '🎉'}</div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-count">${c.count} events</div>
+    </div>`).join('');
+}
+
+async function loadAllCats() {
+  const cats = await api('GET', '/api/categories-count');
+  const grid = document.getElementById('all-cats-grid');
+  grid.innerHTML = (META.categories || []).map(c => {
+    const found = cats.find(x => x.name === c);
+    return `<div class="cat-card" onclick="setCat('${c}',null);showPage('home')">
+      <div class="cat-icon" style="font-size:2.2rem">${(META.catIcons||{})[c]||'🎉'}</div>
+      <div class="cat-name">${c}</div>
+      <div class="cat-count">${found ? found.count : 0} events</div>
+    </div>`;
+  }).join('');
+}
+
+async function loadFeatured() {
+  const data = await api('GET', '/api/events?featured=true&limit=3');
+  document.getElementById('featured-list').innerHTML = (data.events || []).map(eventCard).join('') || '<p style="color:var(--muted);font-size:.85rem">No featured events yet.</p>';
+}
+
+async function loadEvents() {
+  const params = new URLSearchParams({ page: currentPage, limit: 9, sort: currentSort });
+  if (currentSearch) params.set('search', currentSearch);
+  if (currentCat) params.set('category', currentCat);
+  if (currentDist) params.set('district', currentDist);
+  const data = await api('GET', `/api/events?${params}`);
+  document.getElementById('events-list').innerHTML = (data.events || []).map(eventCard).join('') || '<p style="color:var(--muted);padding:2rem;text-align:center">No events found. Try adjusting filters.</p>';
+  renderPagination(data.pages || 1, data.page || 1);
+}
+
+function eventCard(e) {
+  const seats = e.capacity - e.registeredCount;
+  const pct = Math.min(100, (e.registeredCount / e.capacity) * 100);
+  return `<div class="ev-card" onclick="openEvent('${e.slug}')">
+    ${e.featured ? '<div class="featured-badge">⭐ FEATURED</div>' : ''}
+    ${e.isFull ? '<div class="full-badge">FULL</div>' : ''}
+    <img class="ev-img" src="${e.image || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=80'}" alt="${e.title}" onerror="this.src='https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=80'"/>
+    <div class="ev-body">
+      <div class="ev-cat-row">
+        <span class="ev-cat">${(META.catIcons||{})[e.category]||'🎉'} ${e.category}</span>
+        <span class="ev-price ${e.type}">${e.type === 'free' ? 'FREE' : 'NPR ' + e.price.toLocaleString()}</span>
+      </div>
+      <div class="ev-title">${e.title}</div>
+      <div class="ev-meta">
+        <span>📅 ${new Date(e.startDate).toLocaleDateString('en-NP', { weekday:'short', year:'numeric', month:'short', day:'numeric' })} ${e.startTime ? '· ' + e.startTime : ''}</span>
+        <span>📍 ${e.venue?.name || ''}, ${e.venue?.district || ''}</span>
+      </div>
+    </div>
+    <div class="ev-footer">
+      <span class="ev-seats ${seats < 20 ? 'low' : ''}">${e.isFull ? '🔴 Fully Booked' : seats < 20 ? `⚠️ Only ${seats} left` : `${seats} seats left`}</span>
+      <button class="book-btn" onclick="event.stopPropagation();startBooking('${e._id}','${e.title.replace(/'/g,"\\'")}',${e.price},'${e.type}')">${e.isFull ? 'Full' : 'Book Now'}</button>
+    </div>
+  </div>`;
+}
+
+function renderPagination(pages, current) {
+  const el = document.getElementById('pagination');
+  if (pages <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = Array.from({ length: pages }, (_, i) => i + 1).map(p =>
+    `<button class="pg-btn ${p === current ? 'active' : ''}" onclick="currentPage=${p};loadEvents();window.scrollTo(0,400)">${p}</button>`).join('');
+}
+
+async function openEvent(slug) {
+  const e = await api('GET', `/api/events/${slug}`);
+  if (e.error) return;
+  const seats = e.capacity - e.registeredCount;
+  const pct = Math.min(100, (e.registeredCount / e.capacity) * 100);
+  document.getElementById('det-main').innerHTML = `
+    <img class="det-img" src="${e.image || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80'}" alt="${e.title}"/>
+    <div style="padding:1.5rem 0">
+      <div class="det-cat">${(META.catIcons||{})[e.category]||'🎉'} ${e.category}</div>
+      <div class="det-title">${e.title}</div>
+      <div class="det-tags">
+        <span class="tag type">${e.type === 'free' ? '🆓 Free Entry' : `💰 NPR ${e.price?.toLocaleString()}`}</span>
+        <span class="tag district">📍 ${e.venue?.district}, Nepal</span>
+        ${e.featured ? '<span class="tag" style="background:#fef9c3;color:#92400e">⭐ Featured</span>' : ''}
+        ${e.isFull ? '<span class="tag" style="background:#fee2e2;color:#dc2626">🔴 Fully Booked</span>' : ''}
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Start Date & Time</div><div class="info-val">📅 ${new Date(e.startDate).toLocaleDateString('en-NP',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} ${e.startTime ? '· '+e.startTime : ''}</div></div>
+        <div class="info-item"><div class="info-label">End Date & Time</div><div class="info-val">🏁 ${new Date(e.endDate).toLocaleDateString('en-NP',{year:'numeric',month:'long',day:'numeric'})} ${e.endTime ? '· '+e.endTime : ''}</div></div>
+        <div class="info-item"><div class="info-label">Venue</div><div class="info-val">🏛️ ${e.venue?.name || 'TBA'}</div></div>
+        <div class="info-item"><div class="info-label">Address</div><div class="info-val">📍 ${e.venue?.address || ''}, ${e.venue?.district || ''}</div></div>
+        <div class="info-item"><div class="info-label">Organizer</div><div class="info-val">👤 ${e.organizerName}</div></div>
+        <div class="info-item"><div class="info-label">Contact</div><div class="info-val">📞 ${e.organizerPhone || e.organizerEmail || 'N/A'}</div></div>
+      </div>
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:.5rem">About This Event</div>
+      <div class="det-desc">${e.description.replace(/\n/g,'<br/>')}</div>
+      ${e.tags?.length ? `<div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem">${e.tags.map(t=>`<span style="background:#f1f5f9;color:var(--muted);font-size:.7rem;padding:3px 9px;border-radius:20px">#${t}</span>`).join('')}</div>` : ''}
+    </div>`;
+
+  document.getElementById('det-sidebar').innerHTML = `
+    <div class="sidebar-card">
+      <div class="price-big">${e.type === 'free' ? 'FREE' : 'NPR ' + e.price?.toLocaleString()}</div>
+      <div class="price-label">${e.type === 'free' ? 'No registration fee' : 'Per ticket'}</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>${e.registeredCount} registered</span><span>${seats} left</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <button class="book-big" onclick="startBooking('${e._id}','${e.title.replace(/'/g,"\\'")}',${e.price},'${e.type}')" ${e.isFull ? 'disabled' : ''}>${e.isFull ? 'Fully Booked' : '🎟️ Book Now'}</button>
+      <div style="font-size:.72rem;color:var(--muted);text-align:center">${e.isFull ? 'This event is fully booked' : 'Instant confirmation · Secure booking'}</div>
+    </div>
+    <div class="sidebar-card">
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:.75rem">Event Details</div>
+      <div style="font-size:.78rem;color:var(--muted);line-height:2">
+        <div>👁️ ${e.views} views</div>
+        <div>🎫 Capacity: ${e.capacity}</div>
+        <div>🗓️ Province: ${e.venue?.province || 'Bagmati'}</div>
+      </div>
+    </div>`;
+  showPage('detail');
+}
+
+// BOOKING
+function startBooking(id, title, price, type) {
+  if (!TOKEN) { openAuth('login'); showToast('Please login to book', 'err'); return; }
+  bookingEventId = id; bookingEventPrice = price; bookingEventTitle = title;
+  document.getElementById('book-event-info').innerHTML = `<strong>${title}</strong><br/><span style="color:var(--accent2)">${type === 'free' ? 'Free Entry' : 'NPR ' + price?.toLocaleString() + ' per ticket'}</span>`;
+  document.getElementById('bk-payment-wrap').style.display = type === 'paid' ? 'block' : 'none';
+  updateBookTotal();
+  document.getElementById('book-overlay').classList.add('open');
+}
+
+function updateBookTotal() {
+  const qty = Number(document.getElementById('bk-qty').value);
+  const total = bookingEventPrice * qty;
+  document.getElementById('bk-total').textContent = total > 0 ? `Total: NPR ${total.toLocaleString()}` : 'Total: FREE';
+}
+document.getElementById('bk-qty').addEventListener('change', updateBookTotal);
+
+function closeBook() { document.getElementById('book-overlay').classList.remove('open'); }
+
+async function confirmBook() {
+  const qty = Number(document.getElementById('bk-qty').value);
+  const pm = document.getElementById('bk-payment').value;
+  const data = await api('POST', '/api/bookings', { eventId: bookingEventId, quantity: qty, paymentMethod: pm });
+  if (data.error) { showToast(data.error, 'err'); return; }
+  closeBook();
+  showToast(`🎉 Booked! Ticket Code: ${data.ticketCode}`);
+  loadEvents(); loadFeatured();
+}
+
+// DASHBOARD
+async function loadDashboard() {
+  if (!CURRENT_USER) return;
+  if (CURRENT_USER.role === 'user') await loadUserDashboard();
+  else await loadOrganizerDashboard();
+}
+
+async function loadUserDashboard() {
+  document.getElementById('dash-title').textContent = `Welcome, ${CURRENT_USER.name} 🙏`;
+  document.getElementById('dash-sub').textContent = 'Your event bookings';
+  const bookings = await api('GET', '/api/my-bookings');
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="ds-card c1"><div class="ds-val">${bookings.length}</div><div class="ds-lbl">Total Booked</div></div>
+    <div class="ds-card c2"><div class="ds-val">${bookings.filter(b=>b.status==='confirmed').length}</div><div class="ds-lbl">Confirmed</div></div>
+    <div class="ds-card c3"><div class="ds-val">${bookings.filter(b=>new Date(b.event?.startDate)>=new Date()).length}</div><div class="ds-lbl">Upcoming</div></div>
+    <div class="ds-card c4"><div class="ds-val">NPR ${bookings.reduce((s,b)=>s+b.totalAmount,0).toLocaleString()}</div><div class="ds-lbl">Total Spent</div></div>`;
+  document.getElementById('dash-content').innerHTML = `
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">My Bookings</span></div>
+      <table><thead><tr><th>Event</th><th>Date</th><th>Tickets</th><th>Amount</th><th>Payment</th><th>Ticket Code</th><th>Status</th></tr></thead>
+      <tbody>${bookings.length ? bookings.map(b => `
+        <tr>
+          <td><strong>${b.eventTitle}</strong></td>
+          <td>${b.event?.startDate ? new Date(b.event.startDate).toLocaleDateString() : '—'}</td>
+          <td>${b.quantity}</td>
+          <td>${b.totalAmount > 0 ? 'NPR '+b.totalAmount.toLocaleString() : 'Free'}</td>
+          <td><span class="sbadge ${b.paymentMethod}">${b.paymentMethod}</span></td>
+          <td><code style="font-size:.72rem;background:#f1f5f9;padding:2px 6px;border-radius:4px">${b.ticketCode}</code></td>
+          <td><span class="sbadge ${b.status}">${b.status}</span></td>
+        </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No bookings yet. <a style="color:var(--accent2);cursor:pointer" onclick="showPage(\'home\')">Browse events →</a></td></tr>'}
+      </tbody></table>
+    </div>`;
+}
+
+async function loadOrganizerDashboard() {
+  document.getElementById('dash-title').textContent = 'Organizer Dashboard';
+  document.getElementById('dash-sub').textContent = 'Manage your events';
+  document.getElementById('create-event-btn').style.display = 'block';
+  const events = await api('GET', '/api/organizer/events');
+  const totalBookings = events.reduce((s, e) => s + e.registeredCount, 0);
+  const totalRevenue = events.reduce((s, e) => s + (e.price * e.registeredCount), 0);
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="ds-card c1"><div class="ds-val">${events.length}</div><div class="ds-lbl">My Events</div></div>
+    <div class="ds-card c2"><div class="ds-val">${events.filter(e=>e.status==='published').length}</div><div class="ds-lbl">Published</div></div>
+    <div class="ds-card c3"><div class="ds-val">${totalBookings}</div><div class="ds-lbl">Registrations</div></div>
+    <div class="ds-card c4"><div class="ds-val">NPR ${totalRevenue.toLocaleString()}</div><div class="ds-lbl">Revenue</div></div>`;
+  document.getElementById('dash-content').innerHTML = `
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">My Events</span><button class="nav-btn" onclick="openCreateEvent()">+ Create Event</button></div>
+      <table><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>District</th><th>Capacity</th><th>Registered</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${events.length ? events.map(e => `
+        <tr>
+          <td><strong>${e.title}</strong></td>
+          <td>${e.category}</td>
+          <td>${new Date(e.startDate).toLocaleDateString()}</td>
+          <td>${e.venue?.district||'—'}</td>
+          <td>${e.capacity}</td>
+          <td>${e.registeredCount}</td>
+          <td><span class="sbadge ${e.status}">${e.status}</span></td>
+          <td>
+            <button class="act-btn" onclick="editEvent('${e._id}')">Edit</button>
+            <button class="act-btn" onclick="viewBookings('${e._id}','${e.title.replace(/'/g,"\\'")}')">Bookings</button>
+            <button class="act-btn del" onclick="deleteEvent('${e._id}')">Delete</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">No events yet.</td></tr>'}
+      </tbody></table>
+    </div>`;
+}
+
+async function viewBookings(eventId, title) {
+  const bookings = await api('GET', `/api/organizer/events/${eventId}/bookings`);
+  const el = document.getElementById('dash-content');
+  el.innerHTML += `
+    <div class="tbl-card" style="margin-top:1.5rem">
+      <div class="tbl-head"><span class="tbl-title">Registrations — ${title}</span></div>
+      <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Tickets</th><th>Amount</th><th>Payment</th><th>Code</th><th>Status</th></tr></thead>
+      <tbody>${bookings.length ? bookings.map(b => `
+        <tr>
+          <td><strong>${b.userName}</strong></td>
+          <td>${b.userEmail||'—'}</td>
+          <td>${b.userPhone||'—'}</td>
+          <td>${b.quantity}</td>
+          <td>${b.totalAmount > 0 ? 'NPR '+b.totalAmount.toLocaleString() : 'Free'}</td>
+          <td><span class="sbadge ${b.paymentMethod}">${b.paymentMethod}</span></td>
+          <td><code style="font-size:.7rem;background:#f1f5f9;padding:2px 6px;border-radius:4px">${b.ticketCode}</code></td>
+          <td><span class="sbadge ${b.status}">${b.status}</span></td>
+        </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem">No registrations yet</td></tr>'}
+      </tbody></table>
+    </div>`;
+}
+
+async function deleteEvent(id) {
+  if (!confirm('Delete this event?')) return;
+  await api('DELETE', `/api/organizer/events/${id}`);
+  showToast('Event deleted'); loadDashboard();
+}
+
+// CREATE / EDIT EVENT
+function openCreateEvent() {
+  document.getElementById('ce-id').value = '';
+  document.getElementById('ce-title').textContent = 'Create New Event';
+  ['ce-title-input','ce-desc','ce-price','ce-venue-name','ce-image','ce-tags'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ce-type').value = 'free';
+  document.getElementById('price-wrap').style.display = 'none';
+  document.getElementById('create-overlay').classList.add('open');
+}
+
+async function editEvent(id) {
+  const events = await api('GET', '/api/organizer/events');
+  const e = events.find(x => x._id === id);
+  if (!e) return;
+  document.getElementById('ce-id').value = id;
+  document.getElementById('ce-title').textContent = 'Edit Event';
+  document.getElementById('ce-title-input').value = e.title;
+  document.getElementById('ce-category').value = e.category;
+  document.getElementById('ce-desc').value = e.description;
+  document.getElementById('ce-type').value = e.type;
+  document.getElementById('ce-price').value = e.price;
+  document.getElementById('price-wrap').style.display = e.type === 'paid' ? 'block' : 'none';
+  document.getElementById('ce-start-date').value = e.startDate?.slice(0, 10);
+  document.getElementById('ce-end-date').value = e.endDate?.slice(0, 10);
+  document.getElementById('ce-start-time').value = e.startTime || '';
+  document.getElementById('ce-end-time').value = e.endTime || '';
+  document.getElementById('ce-venue-name').value = e.venue?.name || '';
+  document.getElementById('ce-district').value = e.venue?.district || '';
+  document.getElementById('ce-capacity').value = e.capacity;
+  document.getElementById('ce-image').value = e.image || '';
+  document.getElementById('ce-tags').value = (e.tags || []).join(', ');
+  document.getElementById('create-overlay').classList.add('open');
+}
+
+function togglePrice() {
+  document.getElementById('price-wrap').style.display = document.getElementById('ce-type').value === 'paid' ? 'block' : 'none';
+}
+
+function closeCreateEvent() { document.getElementById('create-overlay').classList.remove('open'); }
+
+async function saveEvent() {
+  const id = document.getElementById('ce-id').value;
+  const title = document.getElementById('ce-title-input').value.trim();
+  const district = document.getElementById('ce-district').value;
+  if (!title || !district) { showToast('Title and district are required', 'err'); return; }
+  const body = {
+    title, category: document.getElementById('ce-category').value,
+    description: document.getElementById('ce-desc').value,
+    type: document.getElementById('ce-type').value,
+    price: Number(document.getElementById('ce-price').value) || 0,
+    startDate: document.getElementById('ce-start-date').value,
+    endDate: document.getElementById('ce-end-date').value,
+    startTime: document.getElementById('ce-start-time').value,
+    endTime: document.getElementById('ce-end-time').value,
+    venue: { name: document.getElementById('ce-venue-name').value, district },
+    capacity: Number(document.getElementById('ce-capacity').value) || 100,
+    image: document.getElementById('ce-image').value,
+    tags: document.getElementById('ce-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+    status: 'published'
+  };
+  if (id) await api('PUT', `/api/organizer/events/${id}`, body);
+  else await api('POST', '/api/organizer/events', body);
+  closeCreateEvent(); loadDashboard(); loadEvents();
+  showToast(id ? 'Event updated!' : '🎉 Event created!');
+}
+
+// AUTH
+function openAuth(type) {
+  document.getElementById('auth-overlay').classList.add('open');
+  if (type === 'register') { document.getElementById('login-form').style.display = 'none'; document.getElementById('reg-form').style.display = 'block'; }
+  else { document.getElementById('login-form').style.display = 'block'; document.getElementById('reg-form').style.display = 'none'; }
+}
+function closeAuth() { document.getElementById('auth-overlay').classList.remove('open'); }
+function switchReg() { document.getElementById('login-form').style.display = 'none'; document.getElementById('reg-form').style.display = 'block'; }
+function switchLogin() { document.getElementById('login-form').style.display = 'block'; document.getElementById('reg-form').style.display = 'none'; }
+
+async function doLogin() {
+  const data = await api('POST', '/api/auth/login', { email: document.getElementById('l-email').value, password: document.getElementById('l-pass').value });
+  if (data.error) { document.getElementById('l-err').textContent = data.error; return; }
+  TOKEN = data.token; localStorage.setItem('se_token', TOKEN);
+  setUserUI(data.user); closeAuth();
+  showToast(`Welcome back, ${data.user.name}! 🙏`);
+}
+
+async function doRegister() {
+  const data = await api('POST', '/api/auth/register', { name: document.getElementById('r-name').value, email: document.getElementById('r-email').value, password: document.getElementById('r-pass').value, phone: document.getElementById('r-phone').value, district: document.getElementById('r-district').value });
+  if (data.error) { document.getElementById('r-err').textContent = data.error; return; }
+  TOKEN = data.token; localStorage.setItem('se_token', TOKEN);
+  setUserUI(data.user); closeAuth();
+  showToast(`Welcome to SajiloEvents, ${data.user.name}! 🎉`);
+}
+
+function setUserUI(user) {
+  CURRENT_USER = user;
+  document.getElementById('auth-btns').style.display = 'none';
+  document.getElementById('user-btns').style.display = 'flex';
+  document.getElementById('u-name-nav').textContent = user.name.split(' ')[0];
+  document.getElementById('nl-dash').style.display = 'block';
+}
+
+function doLogout() {
+  TOKEN = ''; CURRENT_USER = null; localStorage.removeItem('se_token');
+  document.getElementById('auth-btns').style.display = 'flex';
+  document.getElementById('user-btns').style.display = 'none';
+  document.getElementById('nl-dash').style.display = 'none';
+  showToast('Logged out');
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast'); t.textContent = msg; t.className = `toast show ${type}`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+init();
+</script>
+</body>
+</html>
